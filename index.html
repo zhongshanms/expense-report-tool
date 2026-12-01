@@ -383,9 +383,13 @@ async function extractFromPDF(file) {
   }
 }
 
+/* 去掉文件名中的常见扩展名（pdf / 图片），用于生成「费用说明」与金额提取 */
+const EXT_RE = /\.(pdf|jpe?g|png|bmp|gif|webp|heic|tiff?)$/i;
+function stripExt(name) { return String(name).replace(EXT_RE, '').trim(); }
+
 /* 从文件名提取金额（回退方案，取最后一个数字） */
 function extractFromName(name) {
-  const clean = name.replace(/\.pdf$/i, '').trim();
+  const clean = stripExt(name);
   const nums = clean.match(/\d+(?:\.\d+)?/g);
   return nums ? parseFloat(nums[nums.length - 1]) : 0;
 }
@@ -603,7 +607,7 @@ function applyScannedData() {
 
   // 根目录 PDF
   for (const p of tops) {
-    const name = p.name.replace(/\.pdf$/i, '').trim();
+    const name = stripExt(p.name);
     const dept = /质量|检验|QC|QA/i.test(name) ? '质量部' : '产品质量';
     result.push({
       部门: dept, 二级对象: dept, 三级: dept,
